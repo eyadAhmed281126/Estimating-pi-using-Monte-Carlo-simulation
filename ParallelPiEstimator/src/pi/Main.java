@@ -45,9 +45,18 @@ public class Main {
                 s.nextLine();
             }
 
-            System.out.print("Continue? (y/n): ");
-            String answer = s.next();
-            if (!answer.equalsIgnoreCase("y")) {
+            String answer;
+            while (true) {
+                System.out.print("Continue? (y/n): ");
+                answer = s.next();
+
+                if (answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("n")) {
+                    break;
+                }
+                System.out.println("Invalid input, answer again ya 2a3ma");
+            }
+
+            if (answer.equalsIgnoreCase("n")) {
                 break;
             }
         }

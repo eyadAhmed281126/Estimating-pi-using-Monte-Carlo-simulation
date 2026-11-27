@@ -34,7 +34,7 @@ public class PiResult {
     @Override
     public String toString() {
         return String.format(
-            "N=%d | tasks=%d | threads=%d | hits=%d | pi=%.6f | error=%.6f | time=%.3f ms",
+            "N=%d | tasks=%d | threads=%d | hits=%d | pi=%.6f | error=%.6f | Execution time=%.3f ms",
             totalPoints, numTasks, numThreads, totalHits,
             piEstimate, getAbsoluteError(), getElapsedMillis());
     }

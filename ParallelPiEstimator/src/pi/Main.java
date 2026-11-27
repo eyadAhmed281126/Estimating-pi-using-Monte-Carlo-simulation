@@ -24,7 +24,7 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Caught: " + e.getMessage());
         }
-        System.out.println("Now Its time to test inputs Ya Bashmohandes Abdallah Assem (Editable in case Hana2esh ma3 ghero )");
+
         System.out.println("Lets test:");
         Scanner s = new Scanner(System.in);
         while (true) {
@@ -53,7 +53,7 @@ public class Main {
                 if (answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("n")) {
                     break;
                 }
-                System.out.println("Invalid input, answer again ya 2a3ma");
+                System.out.println("Invalid input, answer again");
             }
 
             if (answer.equalsIgnoreCase("n")) {

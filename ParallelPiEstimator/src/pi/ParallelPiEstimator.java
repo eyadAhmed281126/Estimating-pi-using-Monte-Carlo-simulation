@@ -6,6 +6,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 
 public class ParallelPiEstimator {
@@ -20,28 +21,39 @@ public class ParallelPiEstimator {
 
         try {
             List<Future<Long>> futures = new ArrayList<>();
+
             for (long points : pointsPerTask) {
                 futures.add(executor.submit(new MonteCarloTask(points)));
             }
 
             long totalHits = 0;
+
             for (Future<Long> future : futures) {
                 totalHits += future.get();
             }
 
-            // 3) π̂ = 4 * H / N
             double pi = 4.0 * totalHits / totalPoints;
+
+            executor.shutdown();
+
+            executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+
             long elapsed = System.nanoTime() - start;
 
-            return new PiResult(totalPoints, totalHits, pi, numTasks, numThreads, elapsed);
+            return new PiResult(
+                    totalPoints, totalHits, pi,
+                    numTasks, numThreads, elapsed
+            );
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new RuntimeException("Estimation was interrupted", e);
+
         } catch (ExecutionException e) {
             throw new RuntimeException("A Monte Carlo task failed", e.getCause());
+
         } finally {
-            executor.shutdownNow();
+            executor.shutdown();
         }
     }
 

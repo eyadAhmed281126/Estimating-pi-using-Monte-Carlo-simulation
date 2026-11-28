@@ -6,21 +6,26 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-        ParallelPiEstimator estimator = new ParallelPiEstimator();
+        PiEstimator seq = new SequentialPiEstimator();
+        PiEstimator p1 = new ParallelPiEstimator(1, 1);
+        PiEstimator p2 = new ParallelPiEstimator(4, 2);
+        PiEstimator p3 = new ParallelPiEstimator(8, 4);
+        PiEstimator p4 = new ParallelPiEstimator(16, 4);
 
         System.out.println("Workload Distribution");
         printSplit(1000, 4);
         printSplit(1000, 3);
 
-        System.out.println("\nTest on my function yasta");
-        System.out.println(estimator.estimate(20_000_000, 1, 1));
-        System.out.println(estimator.estimate(20_000_000, 4, 2));
-        System.out.println(estimator.estimate(20_000_000, 8, 4));
-        System.out.println(estimator.estimate(20_000_000, 16, 4));
+        System.out.println("\nEstimator tests");
+        System.out.println(seq.getName() + ": " + seq.estimatePi(20_000_000));
+        System.out.println(p1.getName() + ": " + p1.estimatePi(20_000_000));
+        System.out.println(p2.getName() + ": " + p2.estimatePi(20_000_000));
+        System.out.println(p3.getName() + ": " + p3.estimatePi(20_000_000));
+        System.out.println(p4.getName() + ": " + p4.estimatePi(20_000_000));
 
         System.out.println("\nError handling");
         try {
-            estimator.estimate(1000, 0, 2);
+            new ParallelPiEstimator(0, 2).estimatePi(1000);
         } catch (IllegalArgumentException e) {
             System.out.println("Caught: " + e.getMessage());
         }
@@ -36,7 +41,8 @@ public class Main {
                 System.out.print("Enter number of Threads: ");
                 int nThreads = s.nextInt();
 
-                System.out.println(estimator.estimate(n, nTask, nThreads));
+                PiEstimator estimator = new ParallelPiEstimator(nTask, nThreads);
+                System.out.println(estimator.estimatePi(n));
 
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: " + e.getMessage());

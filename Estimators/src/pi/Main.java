@@ -42,7 +42,10 @@ public class Main {
                 int nThreads = s.nextInt();
 
                 PiEstimator estimator = new ParallelPiEstimator(nTask, nThreads);
+                System.out.println("*********************Parallel Execution :*********************");
                 System.out.println(estimator.estimatePi(n));
+                System.out.println("*********************Sequential Execution :*********************");
+                System.out.println(seq.estimatePi(n));
 
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: " + e.getMessage());

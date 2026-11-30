@@ -1,0 +1,15 @@
+# Compiled Java files
+*.class
+out/
+
+# IntelliJ IDEA local files
+.idea/workspace.xml
+.idea/shelf/
+
+# Build directories
+target/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db

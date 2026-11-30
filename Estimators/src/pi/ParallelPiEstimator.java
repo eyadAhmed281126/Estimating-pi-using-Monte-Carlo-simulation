@@ -14,7 +14,7 @@ public class ParallelPiEstimator implements PiEstimator {
     private final int numThreads;
 
     public ParallelPiEstimator() {
-        this(SimulationConfig.available_cores, SimulationConfig.available_cores);
+        this(SimulationConfig.availableCores, SimulationConfig.availableCores);
     }
 
     public ParallelPiEstimator(int numTasks, int numThreads) {

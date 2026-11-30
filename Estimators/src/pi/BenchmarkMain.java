@@ -1,16 +1,16 @@
-import pi.PiExperimentRunner;
-import pi.ExperimentSummary;
-import pi.SimulationConfig;
+package pi;
 
 import java.util.List;
 
-public class Main {
+public class BenchmarkMain {
 
     public static void main(String[] args) {
+
         System.out.println("Available CPU Cores: " +
                 SimulationConfig.availableCores);
 
-        PiExperimentRunner runner = new PiExperimentRunner();
+        PiExperimentRunner runner =
+                new PiExperimentRunner();
 
         List<ExperimentSummary> results =
                 runner.runAllExperiments(

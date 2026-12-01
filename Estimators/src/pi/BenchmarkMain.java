@@ -1,6 +1,8 @@
+
 package pi;
 
 import java.util.List;
+import java.io.IOException;
 
 public class BenchmarkMain {
 
@@ -22,5 +24,13 @@ public class BenchmarkMain {
                 );
 
         runner.printResults(results);
+
+        //CSV Export
+        try {
+            CSVExporter.export(results, "results.csv");
+        } catch (IOException e) {
+            System.err.println("CSV export failed: " + e.getMessage());
+        }
+        ResultsVisualizer.showResults(results);
     }
 }

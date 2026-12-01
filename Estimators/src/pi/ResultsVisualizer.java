@@ -6,10 +6,14 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Locale;
+import java.util.TreeSet;
 
 public class ResultsVisualizer extends JPanel {
 
-    private final List<ExperimentSummary> results;
+    private List<ExperimentSummary> results;
+
+    private int selectedTasks = 8;
+    private int selectedThreads = 4;
     private final String chartType;
 
     private static final Color BLUE = new Color(37, 99, 235);
@@ -78,11 +82,11 @@ public class ResultsVisualizer extends JPanel {
                 selected.add(r);
 
             } else if (!sequential && !isSequential
-                    && r.getNumTasks() == 8
-                    && r.getNumThreads() == 4) {
+        && r.getNumTasks() == selectedTasks
+        && r.getNumThreads() == selectedThreads) {
 
-                selected.add(r);
-            }
+    selected.add(r);
+}
         }
 
         selected.sort(
@@ -119,11 +123,11 @@ public class ResultsVisualizer extends JPanel {
         List<ExperimentSummary> sequential = selectResults(true);
         List<ExperimentSummary> parallel = selectResults(false);
 
-        if (sequential.isEmpty() || parallel.isEmpty()) {
+        if (sequential.isEmpty() && parallel.isEmpty()) {
 
-            g2.drawString("No results available", 100, 100);
-            return;
-        }
+    g2.drawString("No results available", 100, 100);
+    return;
+}
 
         List<Long> samples = new ArrayList<>();
 
@@ -198,7 +202,13 @@ public class ResultsVisualizer extends JPanel {
                 GREEN, min, max, bars, 1);
 
         drawLegend(g2, "Sequential", BLUE, 110);
-        drawLegend(g2, "Parallel (8 Tasks, 4 Threads)", GREEN, 260);
+        drawLegend(
+        g2,
+        "Parallel (" + selectedTasks +
+        " Tasks, " + selectedThreads + " Threads)",
+        GREEN,
+        260
+);
 
         if (chartType.equals("Convergence")) {
 
@@ -267,8 +277,40 @@ public class ResultsVisualizer extends JPanel {
                     largestSample, r.getNumSamples());
         }
 
-        int[] tasks = {2, 4, 8};
-        int[] threads = {1, 2, 4};
+        
+        TreeSet<Integer> taskSet = new TreeSet<>();
+        TreeSet<Integer> threadSet = new TreeSet<>();
+
+        for (ExperimentSummary r : results) {
+
+            if (!r.getEstimatorName().equals("Sequential")
+                    && r.getNumSamples() == largestSample
+                    && Double.isFinite(r.getSpeedup())
+                    && r.getSpeedup() > 0) {
+
+                taskSet.add(r.getNumTasks());
+                threadSet.add(r.getNumThreads());
+            }
+        }
+
+        if (taskSet.isEmpty() || threadSet.isEmpty()) {
+
+            g2.drawString(
+                    "Speedup requires a sequential comparison.",
+                    100, 100
+            );
+
+            return;
+        }
+
+        int[] tasks = taskSet.stream()
+                .mapToInt(Integer::intValue)
+                .toArray();
+
+        int[] threads = threadSet.stream()
+                .mapToInt(Integer::intValue)
+                .toArray();
+
 
         Color[] colors = {BLUE, GREEN, ORANGE};
 
@@ -310,7 +352,7 @@ public class ResultsVisualizer extends JPanel {
             int previousX = -1;
             int previousY = -1;
 
-            g2.setColor(colors[t]);
+            g2.setColor(colors[t % colors.length]);
             g2.setStroke(new BasicStroke(2.5f));
 
             for (int i = 0; i < threads.length; i++) {
@@ -319,20 +361,22 @@ public class ResultsVisualizer extends JPanel {
 
                 for (ExperimentSummary r : results) {
 
-                    if (!r.getEstimatorName().equals("Sequential")
-                            && r.getNumSamples() == largestSample
-                            && r.getNumTasks() == tasks[t]
-                            && r.getNumThreads() == threads[i]) {
+    if (!r.getEstimatorName().equals("Sequential")
+            && r.getNumSamples() == largestSample
+            && r.getNumTasks() == tasks[t]
+            && r.getNumThreads() == threads[i]
+            && Double.isFinite(r.getSpeedup())
+            && r.getSpeedup() > 0) {
 
-                        selected = r;
-                        break;
-                    }
-                }
+        selected = r;
+        break;
+    }
+}
 
-                if (selected == null) {
-                    previousX = -1;
-                    continue;
-                }
+if (selected == null) {
+    previousX = -1;
+    continue;
+}
 
                 int x = getX(i, threads.length, left, right);
 
@@ -355,7 +399,7 @@ public class ResultsVisualizer extends JPanel {
             }
 
             drawLegend(g2, tasks[t] + " Tasks",
-                    colors[t], 110 + t * 130);
+                    colors[t % colors.length], 110 + t * 130);
         }
 
         drawLegend(g2, "Baseline (1x)", RED, 500);
@@ -473,6 +517,19 @@ public class ResultsVisualizer extends JPanel {
     }
 
     
+    public void updateResults(
+            List<ExperimentSummary> newResults,
+            int tasks,
+            int threads) {
+
+        this.results = new ArrayList<>(newResults);
+
+        this.selectedTasks = tasks;
+        this.selectedThreads = threads;
+
+        repaint();
+    }
+
     public static void showResults(List<ExperimentSummary> results) {
 
         SwingUtilities.invokeLater(() -> {

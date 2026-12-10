@@ -86,7 +86,7 @@ The console application demonstrates workload distribution, estimator execution,
 java -cp out pi.BenchmarkMain
 ```
 
-This runs all configurations, prints a summary, exports `results.csv` in the working directory, and opens the results visualizer. Back up the submitted CSV before running this command if you wish to preserve its recorded results.
+This runs all configurations, prints a summary, exports `results.csv` in the working directory, and opens the results visualizer. This generated root-level file is separate from the archived final results in `results/`. Keep the archived files unchanged to preserve the evidence used in the report.
 
 ## Automated Testing
 
@@ -95,7 +95,7 @@ The tests are located in `Estimators/src/pi/test/`.
 | Test class | Coverage | Tests |
 |---|---|---:|
 | `SequentialTest` | Estimation formula, hit bounds, approximate accuracy, time conversion, invalid sample counts | 3 |
-| `ParallelTest` | Result metadata, hit bounds, estimation formula, workload distribution, invalid configurations | 3 |
+| `ParallelTest` | Result metadata, hit bounds, estimation formula, workload distribution (divisible, remainder, one point per task, single task, positive allocations and total for the remainder case), invalid configurations | 3 |
 | `BenchmarkTest` | Benchmark results, speedup, deterministic averaging, warm-up exclusion | 2 |
 
 ### Set up JUnit
@@ -137,7 +137,9 @@ The full benchmark uses the parameters in `SimulationConfig.java`:
 | Parallel task counts | 2, 4, 8 |
 | Worker thread counts | 1, 2, 4 |
 | Configurations | 30 (3 sequential baselines and 27 parallel configurations) |
-| Warm-up / measured runs | Configured in `SimulationConfig.java` |
+| Warm-up runs per configuration | 2 |
+| Measured runs per configuration | 5 |
+| Total executions | 210 (60 warm-up + 150 measured) |
 
 Warm-up runs are excluded from the reported averages. Each configuration is measured repeatedly, and speedup is calculated relative to the sequential baseline for the same sample size.
 
@@ -150,6 +152,22 @@ Speedup = average sequential time / average parallel time
 Timing uses `System.nanoTime()`. Parallel timing includes workload splitting, thread pool creation, task execution, result collection, and pool shutdown. The sequential baseline is executed before the parallel configurations for each sample size.
 
 For small workloads, concurrency overhead may outweigh the benefit of parallel execution. Larger workloads can better amortize this overhead, but adding tasks or threads does not necessarily improve performance. Execution times vary with JVM warm-up, scheduling, hardware, and system load. Random sampling also causes estimates to vary between runs.
+
+## Recorded Results
+
+The final benchmark contains 30 configurations. At 5,000,000 samples, the fastest measured configuration used four tasks and four threads:
+
+| Metric | Recorded value |
+|---|---:|
+| Sequential mean time | 51.665740 ms |
+| Parallel mean time | 14.709380 ms |
+| Speedup | 3.5124× |
+| Mean parallel π estimate | 3.1416451200 |
+| Mean parallel absolute error | 0.0005445093 |
+
+The separate 1,000-sample experiment recorded 0.167320 ms sequentially and 0.857380 ms with two tasks and four threads (0.1952× speedup). At 100,000 samples, the maximum observed speedup was 4.0194× with four tasks and two threads; short-run timing variability makes that result unsuitable as a general scalability claim. The recorded results describe this experiment, not guaranteed performance on other runs or devices.
+
+The final local JUnit execution reported eight successful tests and zero failures. Screenshots and CSV files provide supporting evidence.
 
 ## Architecture
 
@@ -179,16 +197,24 @@ Estimators/
 lib/                JUnit standalone JAR
 .vscode/            VS Code configuration
 docs/               Final report and supporting documentation
-results.csv         Exported benchmark results
+results/            Archived final experiment data
+  final_benchmark_results.csv
+  small_simulation_results.csv
+screenshots/        Application, benchmark and testing evidence
 README.md           Setup and execution instructions
 ```
 
 ## Documentation and Results
 
+The final report is stored as `docs/Monte Carlo Final Report.pdf`.
+
 - [Final Report](docs/Monte%20Carlo%20Final%20Report.pdf)
 - [Testing Documentation](docs/Arrange%20Testing.pdf)
 - [GUI Documentation](docs/GUI_Documentation.md)
 - [Results Visualization](docs/Results_Visualization.md)
-- [Benchmark Results](results.csv)
+- [Final Benchmark Results](results/final_benchmark_results.csv)
+- [Small Simulation Results](results/small_simulation_results.csv)
+- [Application and Testing Screenshots](screenshots/)
+- [Future Improvements](docs/FUTURE_IMPROVEMENTS.md)
 
-The report discusses the mathematical foundation, architecture, testing methodology, experimental results, and limitations. The exported CSV records a benchmark run; rerunning the program may produce different values. For the final submission, preserve the CSV corresponding to the experiment discussed in the report. Save new experiments separately if you want to retain those results.
+The report discusses the mathematical foundation, architecture, testing methodology, experimental results, and limitations. The archived CSV files record the final experiments; rerunning the program may produce different values. For the final submission, preserve the CSV corresponding to the experiment discussed in the report. Save new experiments separately if you want to retain those results.

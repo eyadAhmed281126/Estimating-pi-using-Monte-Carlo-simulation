@@ -1,0 +1,3 @@
+Samples,Estimator,Tasks,Threads,Avg Time (ms),Avg Error,Avg Pi,Speedup
+1000,"Sequential",1,1,0.167320,0.0713555922,3.1048000000,
+1000,"Parallel (2 tasks, 4 threads)",2,4,0.857380,0.0644814693,3.1696000000,0.1952

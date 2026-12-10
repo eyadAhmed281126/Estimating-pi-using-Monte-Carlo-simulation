@@ -253,13 +253,13 @@ public class GUI extends JFrame {
 
         addField(panel, "Number of Tasks", tasksBox);
 
+        warmupField = new JTextField(String.valueOf(SimulationConfig.warmupRuns));
         
-        warmupField = new JTextField("1");
 
         addField(panel, "Warm-up Runs", warmupField);
 
         
-        runsField = new JTextField("3");
+        runsField = new JTextField(String.valueOf(SimulationConfig.measuredRuns));
 
         addField(panel, "Measured Runs", runsField);
 
@@ -441,8 +441,8 @@ public class GUI extends JFrame {
         samplesField.setText("5000000");
         threadsBox.setSelectedItem(4);
         tasksBox.setSelectedItem(8);
-        warmupField.setText("1");
-        runsField.setText("3");
+        warmupField.setText(String.valueOf(SimulationConfig.warmupRuns));
+        runsField.setText(String.valueOf(SimulationConfig.measuredRuns));
         bothButton.setSelected(true);
 
         updateMode();

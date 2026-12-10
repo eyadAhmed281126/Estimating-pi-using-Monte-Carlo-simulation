@@ -16,8 +16,8 @@ public class SimulationConfig {
     public static final int[] threadCounts = {1, 2, 4};
     public static final int[] taskCounts = {2, 4, 8};
 
-    public static final int warmupRuns = 1;
-    public static final int measuredRuns = 3;
+    public static final int warmupRuns = 2;
+    public static final int measuredRuns = 5;
 
     public static final long DEFAULT_SAMPLES = 100_000_000L;
 }
